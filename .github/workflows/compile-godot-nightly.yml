@@ -48,9 +48,10 @@ jobs:
       matrix:
         include:
           # https://docs.godotengine.org/en/latest/development/compiling/compiling_for_linuxbsd.html#doc-compiling-for-linuxbsd
+          # ubuntu-26.04 uses amd64v3 packages: GCC defaults to -march=x86-64-v3 (AVX2), which breaks embree and portability.
           - id: linux
             os: linux
-            runner: ubuntu-22.04
+            runner: ubuntu-24.04
             cmd:
               install-scons: pip install scons
               scons-platform: linuxbsd
@@ -58,7 +59,7 @@ jobs:
 
           - id: linux-double
             os: linux
-            runner: ubuntu-22.04
+            runner: ubuntu-24.04
             cmd:
               install-scons: pip install scons
               scons-platform: linuxbsd
@@ -68,7 +69,7 @@ jobs:
           # https://github.com/godotengine/godot/blob/master/.github/workflows/linux_builds.yml
 #          - id: linux-memcheck-gcc
 #            os: linux
-#            runner: ubuntu-22.04
+#            runner: ubuntu-24.04
 #            cmd:
 #              install-scons: pip install scons
 #              scons-platform: linuxbsd
@@ -77,7 +78,7 @@ jobs:
 
           - id: linux-memcheck
             os: linux
-            runner: ubuntu-22.04
+            runner: ubuntu-24.04
             cmd:
               install-scons: pip install scons
               scons-platform: linuxbsd
@@ -86,7 +87,7 @@ jobs:
 
           - id: linux-release
             os: linux
-            runner: ubuntu-22.04
+            runner: ubuntu-24.04
             cmd:
               install-scons: pip install scons
               scons-platform: linuxbsd
@@ -99,7 +100,7 @@ jobs:
           # macOS runners are arm
           - id: macos-arm
             os: macos
-            runner: macos-latest
+            runner: macos-26
             cmd:
               install-scons: brew install scons
               scons-platform: macos
@@ -110,7 +111,7 @@ jobs:
 
           - id: macos-double-arm
             os: macos
-            runner: macos-latest
+            runner: macos-26
             cmd:
               install-scons: brew install scons
               scons-platform: macos
@@ -119,10 +120,9 @@ jobs:
               arch: arm64
 
           # https://docs.godotengine.org/en/latest/development/compiling/compiling_for_windows.html#doc-compiling-for-windows
-          # Note: we use scons v3 (not v4), which does not recognize Visual Studio 2022 (MSVC v19.32), so we need older runner
           - id: windows
             os: windows
-            runner: windows-2022
+            runner: windows-2025
             cmd:
               install-scons: pip install scons
               scons-platform: windows
@@ -132,7 +132,7 @@ jobs:
 
           - id: windows-double
             os: windows
-            runner: windows-2022
+            runner: windows-2025
             cmd:
               install-scons: pip install scons
               scons-platform: windows
@@ -208,6 +208,13 @@ jobs:
         run: |
           git apply repo/res/no-dlclose-4.2.patch
           git diff
+
+      # Linux/Windows runners default to Python 3.12. Godot needs 3.14 for stdlib `compression.zstd` (or pip `zstandard`).
+      - name: "[Linux|Windows] Python 3.14"
+        if: steps.cache-godot.outputs.cache-hit != 'true' && matrix.os != 'macos'
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
 
       - name: "Install scons"
         if: steps.cache-godot.outputs.cache-hit != 'true'

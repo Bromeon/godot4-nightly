@@ -44,15 +44,16 @@ jobs:
       fail-fast: false
       matrix:
         build:
+          # ubuntu-26.04 uses amd64v3 packages: GCC defaults to -march=x86-64-v3 (AVX2), which breaks embree and portability.
           - id: linux
             os: linux
-            runner: ubuntu-22.04
+            runner: ubuntu-24.04
             scons-install-cmd: pip install scons
             scons-platform: linuxbsd
 
           - id: linux-memcheck
             os: linux
-            runner: ubuntu-22.04
+            runner: ubuntu-24.04
             scons-install-cmd: pip install scons
             scons-platform: linuxbsd
             scons-extra-args: use_asan=yes use_ubsan=yes use_lsan=yes use_llvm=yes linker=lld
@@ -60,14 +61,14 @@ jobs:
 
           - id: macos-arm
             os: macos
-            runner: macos-latest
+            runner: macos-26
             scons-install-cmd: brew install scons
             scons-platform: macos
             arch: arm64
 
           - id: windows
             os: windows
-            runner: windows-2022
+            runner: windows-2025
             scons-install-cmd: pip install scons
             scons-platform: windows
             scons-extra-args: d3d12=no accesskit=no
@@ -102,7 +103,7 @@ jobs:
 #          - build:
 #              id: linux-memcheck
 #              os: linux
-#              runner: ubuntu-22.04
+#              runner: ubuntu-24.04
 #              scons-install-cmd: pip install scons
 #              scons-platform: linuxbsd
 #              scons-extra-args: use_asan=yes use_ubsan=yes use_lsan=yes use_llvm=yes linker=lld
@@ -171,6 +172,13 @@ jobs:
         run: |
           git apply --verbose repo/res/macos-embree-4.2.patch
           git diff
+
+      # Linux/Windows runners default to Python 3.12. Godot needs 3.14 for stdlib `compression.zstd` (or pip `zstandard`).
+      - name: "[Linux|Windows] Python 3.14"
+        if: matrix.build.os != 'macos'
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
 
       - name: "[Windows] Install Direct3D 12 SDK"
         if: ${{ matrix.build.os == 'windows' && matrix.godot.artifact-name == '4.6' }}
