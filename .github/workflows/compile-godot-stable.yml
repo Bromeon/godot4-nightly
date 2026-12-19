@@ -76,27 +76,24 @@ jobs:
         godot:
           - artifact-name: '4.2'
             godot-version: '4.2.2'
-            git-branch: '4.2'
 
           - artifact-name: '4.3'
             godot-version: '4.3'
-            git-branch: '4.3'
 
           - artifact-name: '4.4'
             godot-version: '4.4.1'
-            git-branch: '4.4'
 
           - artifact-name: '4.5'
             godot-version: '4.5.2'
-            git-branch: '4.5'
 
           - artifact-name: '4.6'
             godot-version: '4.6.3'
-            git-branch: '4.6'
 
           - artifact-name: '4.7'
-            godot-version: '4.7'
-            git-branch: '4.7'
+            godot-version: '4.7.2'
+
+          - artifact-name: '4.8'
+            godot-version: '4.8'
 
         # Special case 4.0 for linux-memcheck
 #        include:
@@ -209,7 +206,7 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_26.0.1.app
           # MoltenVK:
           git fetch origin master
-          # git fetch origin ${{ matrix.godot.git-branch }}
+          # git fetch origin ${{ matrix.godot.artifact-name }}
           git restore --source FETCH_HEAD -- misc/scripts/install_vulkan_sdk_macos.sh
           git diff
           sh misc/scripts/install_vulkan_sdk_macos.sh
